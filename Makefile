@@ -3,7 +3,7 @@ APP_DIR  := $(APP_NAME).app
 SRC      := main.swift
 ICON     := icon.icns
 
-.PHONY: all clean run
+.PHONY: all clean run dmg
 
 all: $(APP_DIR)
 
@@ -29,6 +29,25 @@ $(APP_DIR): $(SRC) Info.plist $(ICON)
 run: $(APP_DIR)
 	@open "$(APP_DIR)"
 
+DMG_NAME    := $(APP_NAME)-Installer
+	DMG_FILE    := $(DMG_NAME).dmg
+	STAGING_DIR := /tmp/$(APP_NAME)-dmg-staging
+
+dmg: $(APP_DIR)
+	@echo "Creating DMG installer..."
+	@rm -rf "$(STAGING_DIR)" "$(DMG_FILE)"
+	@mkdir -p "$(STAGING_DIR)"
+	@cp -R "$(APP_DIR)" "$(STAGING_DIR)/"
+	@ln -s /Applications "$(STAGING_DIR)/Applications"
+	@hdiutil create \
+		-volname "$(APP_NAME)" \
+		-srcfolder "$(STAGING_DIR)" \
+		-ov \
+		-format UDZO \
+		"$(DMG_FILE)" > /dev/null
+	@rm -rf "$(STAGING_DIR)"
+	@echo "✅ Created $(DMG_FILE)"
+
 clean:
-	rm -rf "$(APP_DIR)"
+	rm -rf "$(APP_DIR)" "$(DMG_FILE)"
 	@echo "🧹 Cleaned"
